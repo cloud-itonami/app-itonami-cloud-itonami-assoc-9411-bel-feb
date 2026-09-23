@@ -1,25 +1,512 @@
-;; data/datascript-tx.edn — DataScript tx-data derived from src/association/facts.cljc
-;; `association.facts/catalog` (ADR-2607141700 Wave 0). Same shape as sibling files.
+;; data/datascript-tx.edn — the FEB/VBO catalog. THIS FILE IS WHERE THE FACTS
+;; ARE AUTHORED. Both readings under src/ are generated from it by
+;; scripts/gen-kotoba-port.cljk; `kbb --backend sci scripts/verify-catalog.cljk --live`
+;; fetches every :url and requires every :source-quote to still be in it.
+;;
+;; Every entry carries the page it came from (:source-article) and the
+;; verbatim span the claim rests on (:source-quote). Spans are quoted as the
+;; page or PDF text reads after tags are stripped, entities decoded,
+;; zero-width characters removed and whitespace collapsed -- which is what
+;; the checker compares against. That is why some spans carry a space before
+;; a comma (`En 1973 , la Fédération`): the page puts a link there. When the
+;; document dates itself in a span that is not contiguous with the claim,
+;; :date-quote carries that second span from the same document and the date
+;; is checked against it.
+;;
+;; vbo-feb.be answers non-browser clients (measured 2026-09-23), so FEB/VBO's
+;; current pages are cited directly (:official-feb); pages it no longer serves
+;; are cited at the Internet Archive (:official-feb-archived), with the capture
+;; timestamp in the URL. :retrieved-at is when THIS catalog read the source.
+;;
+;; No personal name of any office-holder is persisted here. The board page,
+;; the KBO register, BusinessEurope's member page and Wikipedia's list of
+;; presidents all carry names; they are cited only for what they say about the
+;; institution, and no span below contains a name.
 
-[#:association-rule{:id "feb.predecessor-ccti-1895"
-                     :title "Le Comité Central du Travail Industriel (FEB's earliest predecessor, 'un organisme de défense de l'industrie'), fondé en 1895 (fr.wikipedia.org)"
-                     :association "feb"
-                     :isic "9411"
-                     :country "BEL"
-                     :kind :governance-program
-                     :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
-                     :url-provenance :wikipedia-corroborated
-                     :established-date "1895"
-                     :retrieved-at "2026-07-17"
-                     :topic [:governance]}
+[;; ---- lineage: 1895 -> 1913 -> 1946 -> 1957 -> 1973 (fr.wikipedia.org) ----
+ #:association-rule{:id "feb.predecessor-ccti-1895"
+                    :title "FEB's earliest predecessor, the Comité Central du Travail Industriel (CCTI), was created in 1895 (fr.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Origines"
+                    :source-quote "La FEB ne trouve pas son origine dans sa fusion de 1973 mais dans la première organisation centrale du patronat industriel de Belgique [ 2 ] qui est le Comité Central du Travail Industriel, en 1895."
+                    :established-date "1895"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.ccti-founding-membership-1895"
+                    :title "The CCTI was founded by 183 companies, themselves affiliated to 8 industrial syndicates (fr.wikipedia.org; the article flags the subject of that sentence with [Qui ?], so the claim is recorded as the article's, not as settled)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :membership-scope
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Origines"
+                    :source-quote "Il [Qui ?] est fondé par 183 entreprises, elles-mêmes affiliées à 8 syndicats industriels."
+                    :date-quote "C’est alors qu’en 1895, le Comité Central du Travail Industriel est créé"
+                    :established-date "1895"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:membership]}
+ #:association-rule{:id "feb.cci-rename-1913"
+                    :title "In 1913 the CCTI changed its name to Comité Central Industriel (CCI) (fr.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Origines"
+                    :source-quote "En 1913 , le CCTI change de nom et devient Comité Central Industriel (CCI)."
+                    :established-date "1913"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.fib-created-1946-04-10"
+                    :title "On 10 April 1946 the CCI was dissolved and the Fédération des Industries Belges (FIB) created, grouping only sectoral federations of industrial branches (fr.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Origines"
+                    :source-quote "Le 10 avril 1946 , le CCI est dissous et la Fédération des Industries Belges (FIB) est créée, qui regroupe exclusivement des fédérations sectorielles de toutes les branches d'activité industrielle."
+                    :established-date "1946-04-10"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.fenib-rename-1957"
+                    :title "Early in 1957 the CBA federation (commerce, banks and insurance employers) was renamed Fédération des entreprises non industrielles de Belgique (FENIB) (fr.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Origines"
+                    :source-quote "Début 1957, la fédération CBA change de nom et devient la fédération des entreprises non industrielles de Belgique (FENIB)."
+                    :established-date "1957"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
  #:association-rule{:id "feb.founding-1973-merger"
-                     :title "FEB (Fédération des Entreprises de Belgique) created 1973 via merger of the Fédération des Industries Belges (est. 1946) and Fédération des Entreprises Non Industrielles de Belgique (est. 1957) (fr.wikipedia.org and en.wikipedia.org, corroborated by Wikidata Q3091635 inception statement)"
-                     :association "feb"
-                     :isic "9411"
-                     :country "BEL"
-                     :kind :governance-program
-                     :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
-                     :url-provenance :wikipedia-corroborated
-                     :established-date "1973"
-                     :retrieved-at "2026-07-17"
-                     :topic [:governance]}]
+                    :title "FEB (Fédération des Entreprises de Belgique) was created in 1973 from the merger of the Fédération des industries belges (FIB) and the Fédération des entreprises non industrielles de Belgique (FENIB) (fr.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Histoire"
+                    :source-quote "Elle est issue de la fusion de la Fédération des industries belges (FIB) et de la Fédération des entreprises non industrielles de Belgique (FENIB)."
+                    :date-quote "En 1973 , la Fédération des entreprises de Belgique (FEB) est créée, en raison de la nécessité d'une conscience patronale collective"
+                    :established-date "1973"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.founding-1973-01-01-bulletin"
+                    :title "The FEB Bulletin of 1973 marked 1 January 1973 as the birth of the federation, per the article title fr.wikipedia.org lists in its bibliography ('1er janvier 1973 : naissance de la fédération des entreprises de Belgique', Bulletin de la FEB, 1973). The Bulletin itself was not read; the day rests on Wikipedia's citation of it."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://fr.wikipedia.org/wiki/F%C3%A9d%C3%A9ration_des_entreprises_de_Belgique"
+                    :url-provenance :wikipedia-corroborated
+                    :source-article "Fédération des entreprises de Belgique (fr.wikipedia.org), section Bibliographie"
+                    :source-quote "1 er janvier 1973 : naissance de la fédération des entreprises de Belgique"
+                    :established-date "1973-01-01"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+
+ ;; ---- lineage and events (nl.wikipedia.org) ----
+ #:association-rule{:id "feb.founding-1973-merger-nl"
+                    :title "The 1973 merger corroborated by nl.wikipedia.org, in its Dutch names: VBO arose in 1973 from the Verbond der Belgische Nijverheid (VBN) and the Verbond van Belgische niet-industriële ondernemingen. The span keeps the article's own typo ('Ondernmingen')."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :constitutive-instrument
+                    :url "https://nl.wikipedia.org/wiki/Verbond_van_Belgische_Ondernemingen"
+                    :url-provenance :wikipedia-nl-corroborated
+                    :source-article "Verbond van Belgische Ondernemingen (nl.wikipedia.org), section Geschiedenis"
+                    :source-quote "Het Verbond van Belgische Ondernmingen ontstond in 1973 uit een fusie van het toenmalige Verbond der Belgische Nijverheid (VBN) en het Verbond van Belgische niet-industriële ondernemingen ."
+                    :established-date "1973"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.cellules-communistes-combattantes-attack-1985-05-01"
+                    :title "On 1 May 1985 VBO/FEB, as an employers' actor, was the target of a bomb attack by the Cellules Communistes Combattantes (CCC) (nl.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://nl.wikipedia.org/wiki/Verbond_van_Belgische_Ondernemingen"
+                    :url-provenance :wikipedia-nl-corroborated
+                    :source-article "Verbond van Belgische Ondernemingen (nl.wikipedia.org), section Geschiedenis"
+                    :source-quote "Als patronale actor werd het VBO op 1 mei 1985 het doelwit van een bomaanslag door de Cellules Communistes Combattantes (CCC)."
+                    :established-date "1985-05-01"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.presidency-triennial-alternating-language"
+                    :title "The president is elected every three years and alternates between a Dutch-speaker and a French-speaker (nl.wikipedia.org). FEB's own page corroborates the three-year term (see feb.president-chairs-group-of-ten)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://nl.wikipedia.org/wiki/Verbond_van_Belgische_Ondernemingen"
+                    :url-provenance :wikipedia-nl-corroborated
+                    :source-article "Verbond van Belgische Ondernemingen (nl.wikipedia.org), section Bestuur"
+                    :source-quote "De voorzitter wordt driejaarlijks verkozen en is afwisselend een Nederlandstalige en een Franstalige."
+                    :date-unknown-because :page-states-standing-practice-undated
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.social-partner-nar-crb"
+                    :title "As a social partner VBO/FEB sits on the principal interprofessional joint bodies, the National Labour Council (NAR/CNT) and the Central Economic Council (CRB/CCE) (nl.wikipedia.org)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://nl.wikipedia.org/wiki/Verbond_van_Belgische_Ondernemingen"
+                    :url-provenance :wikipedia-nl-corroborated
+                    :source-article "Verbond van Belgische Ondernemingen (nl.wikipedia.org), section Doelstelling"
+                    :source-quote "Het VBO zetelt – als sociale partner – in de belangrijkste interprofessionele paritaire organen: de Nationale Arbeidsraad (NAR) en de Centrale Raad voor het Bedrijfsleven (CRB)."
+                    :date-unknown-because :page-states-a-standing-arrangement
+                    :retrieved-at "2026-09-23"
+                    :topic [:social-dialogue :governance]}
+
+ ;; ---- FEB/VBO's own pages (vbo-feb.be) ----
+ #:association-rule{:id "feb.dna-since-1895"
+                    :title "FEB dates its own lineage to 1895: 'Notre ADN n’a pas changé depuis 1895' (vbo-feb.be, Vision & mission 2030)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :charter
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/vision-mission2030/"
+                    :url-provenance :official-feb
+                    :source-article "Vision & mission 2030 (vbo-feb.be, French)"
+                    :source-quote "Notre ADN n’a pas changé depuis 1895."
+                    :established-date "1895"
+                    :date-precision :year
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.representation-50000-firms-75pct"
+                    :title "FEB describes itself as one voice representing more than 50,000 companies in the three Regions, over 75% of private-sector employment, through more than 40 sectoral federations (vbo-feb.be, Qui nous sommes)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :membership-scope
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/qui-nous-sommes/"
+                    :url-provenance :official-feb
+                    :source-article "Qui nous sommes (vbo-feb.be, French)"
+                    :source-quote "Une seule voix représentant plus de 50.000 entreprises des trois Régions, soit plus de 75% de l’emploi dans le secteur privé."
+                    :date-unknown-because :page-states-standing-figures-without-dating-them
+                    :retrieved-at "2026-09-23"
+                    :topic [:membership]}
+ #:association-rule{:id "feb.group-of-ten-composition"
+                    :title "In the Group of Ten (Groupe des 10), which negotiates the biennial interprofessional agreement (AIP), the employers have five seats, two of them FEB's (vbo-feb.be, La concertation interprofessionnelle)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/ce-que-nous-faisons/la-concertation-interprofessionnelle/"
+                    :url-provenance :official-feb
+                    :source-article "La concertation interprofessionnelle (vbo-feb.be, French)"
+                    :source-quote "Celui-ci comprend cinq représentants des employeurs (2 FEB – Fédération des entreprises de Belgique, 1 Unizo – Unie van zelfstandige ondernemers, 1 UCM – Union des classes moyennes et 1 Boerenbond) et cinq délégués des syndicats (2 CSC, 2 FGTB et 1 du syndicat libéral)."
+                    :date-unknown-because :page-states-a-standing-arrangement
+                    :retrieved-at "2026-09-23"
+                    :topic [:social-dialogue]}
+ #:association-rule{:id "feb.president-chairs-group-of-ten"
+                    :title "FEB's president is a business leader serving a three-year term, who by tradition also chairs the Group of Ten (vbo-feb.be, La concertation interprofessionnelle)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/ce-que-nous-faisons/la-concertation-interprofessionnelle/"
+                    :url-provenance :official-feb
+                    :source-article "La concertation interprofessionnelle (vbo-feb.be, French)"
+                    :source-quote "le président de la FEB, un chef d’entreprise qui préside la FEB pour une période de trois ans, préside traditionnellement aussi le Groupe des 10 et tente à ce titre de mener la concertation sur la bonne voie."
+                    :date-unknown-because :page-states-standing-practice-undated
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance :social-dialogue]}
+ #:association-rule{:id "feb.federal-and-regional-employer-organisations"
+                    :title "Alongside the federal FEB, Belgium has three regional employers' organisations (AKT, Beci, Voka) and a German-speaking one (AAV) (vbo-feb.be)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :membership-scope
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/ce-que-nous-faisons/la-concertation-interprofessionnelle/"
+                    :url-provenance :official-feb
+                    :source-article "La concertation interprofessionnelle (vbo-feb.be, French)"
+                    :source-quote "Sur le modèle de la structure institutionnelle de la Belgique, on trouve, outre la FEB fédérale, trois organisations patronales régionales – AKT, Beci et Voka – et une organisation germanophone – l’AAV, Allgemeiner Arbeitgeberverband."
+                    :date-unknown-because :page-states-a-standing-arrangement
+                    :retrieved-at "2026-09-23"
+                    :topic [:membership :social-dialogue]}
+ #:association-rule{:id "feb.businesseurope-member-first-party"
+                    :title "FEB is the Belgian member of BusinessEurope, by its own account (vbo-feb.be, Aux niveaux fédéral, européen et international)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :international-affiliation
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/ce-que-nous-faisons/aux-niveaux-federal-europeen-et-international/"
+                    :url-provenance :official-feb
+                    :source-article "Aux niveaux fédéral, européen et international (vbo-feb.be, French)"
+                    :source-quote "la FEB est le membre belge de BUSINESSEUROPE (la Confédération des entreprises européennes), où elle collabore à la poursuite du processus d’intégration européenne."
+                    :date-unknown-because :page-states-a-standing-membership
+                    :retrieved-at "2026-09-23"
+                    :topic [:international]}
+ #:association-rule{:id "feb.biac-and-ilo-seats"
+                    :title "FEB sits on BIAC (Business at OECD) and in the ILO (BIT), by its own account (vbo-feb.be)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :international-affiliation
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/ce-que-nous-faisons/aux-niveaux-federal-europeen-et-international/"
+                    :url-provenance :official-feb
+                    :source-article "Aux niveaux fédéral, européen et international (vbo-feb.be, French)"
+                    :source-quote "Elle siège ainsi au sein du BIAC (le Comité consultatif auprès de l’OCDE – l’Organisation de coopération et de développement économiques) et du BIT (le Bureau international du travail)."
+                    :date-unknown-because :page-states-a-standing-membership
+                    :retrieved-at "2026-09-23"
+                    :topic [:international]}
+ #:association-rule{:id "feb.hosts-icc-belgium"
+                    :title "FEB takes part in the International Chamber of Commerce and hosts its Belgian national committee, ICC Belgium (vbo-feb.be)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :international-affiliation
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/ce-que-nous-faisons/aux-niveaux-federal-europeen-et-international/"
+                    :url-provenance :official-feb
+                    :source-article "Aux niveaux fédéral, européen et international (vbo-feb.be, French)"
+                    :source-quote "Elle participe également activement aux travaux d’ ICC (la Chambre de commerce internationale, dont elle héberge le Comité national belge – ICC Belgique )."
+                    :date-unknown-because :page-states-a-standing-arrangement
+                    :retrieved-at "2026-09-23"
+                    :topic [:international]}
+ #:association-rule{:id "feb.board-composition-and-role"
+                    :title "The Board of Directors is made up of representatives of the full members and sets policy within FEB's corporate object (vbo-feb.be, Conseil d'administration)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://www.vbo-feb.be/fr/a-propos-de-nous/structure/conseil-dadministration/"
+                    :url-provenance :official-feb
+                    :source-article "Conseil d'administration (vbo-feb.be, French)"
+                    :source-quote "Le Conseil d’administration est constitué par les représentants des membres effectifs. Le Conseil arrête la politique à suivre dans le cadre de l’objet social de la FEB."
+                    :date-unknown-because :page-states-a-standing-arrangement
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.statutes-nl-moniteur-2020-10-13"
+                    :title "FEB/VBO publishes its statutes (Dutch text, 2020) as the scan of their publication in the annexes to the Belgisch Staatsblad / Moniteur belge of 13/10/2020. The scan has no text layer beyond that running header, so no article of the statutes is quoted."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :charter
+                    :url "https://cdn.vbo-feb.be/vbo-feb/2023/12/12140645/20119965-statuten-vbo-2020.pdf"
+                    :url-provenance :official-feb
+                    :source-article "Statuten VBO 2020 (cdn.vbo-feb.be, PDF linked from vbo-feb.be/nl/statuten-vbo/)"
+                    :source-quote "Bijlagen bij het Belgisch Staatsblad - 13/10/2020 - Annexes du Moniteur belge"
+                    :last-revised-date "2020-10-13"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance :legal-status]}
+ #:association-rule{:id "feb.statutes-fr-moniteur-2020-12-01"
+                    :title "The French text of the 2020 statutes, likewise published by FEB as the scan of the annexes to the Moniteur belge, of 01/12/2020. Image-only; only the running header is text."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :charter
+                    :url "https://cdn.vbo-feb.be/vbo-feb/2023/12/12140647/20142760-statuts-feb-2020.pdf"
+                    :url-provenance :official-feb
+                    :source-article "Statuts FEB 2020 (cdn.vbo-feb.be, PDF linked from vbo-feb.be/fr/statuts-feb/)"
+                    :source-quote "Bijlagen bij het Belgisch Staatsblad - 01/12/2020 - Annexes du Moniteur belge"
+                    :last-revised-date "2020-12-01"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance :legal-status]}
+
+ ;; ---- FEB/VBO pages the site no longer serves (Internet Archive) ----
+ #:association-rule{:id "feb.representation-2013-80pct"
+                    :title "In the April 2013 capture of its English 'Who we are' page FEB gave the share of private-sector employment it represents as 80% (today's page says more than 75%; see feb.representation-50000-firms-75pct)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :membership-scope
+                    :url "https://web.archive.org/web/20130419103625/http://vbo-feb.be:80/en/About-FEB-/"
+                    :url-provenance :official-feb-archived
+                    :source-article "Who we are (vbo-feb.be/en/About-FEB-/, Internet Archive capture of 2013-04-19)"
+                    :source-quote "FEB represents more than 50,000 companies, accounting for 80% of employment in the private sector."
+                    :date-unknown-because :page-undated-capture-timestamp-in-url
+                    :retrieved-at "2026-09-23"
+                    :topic [:membership]}
+ #:association-rule{:id "feb.board-sovereign-body-2015"
+                    :title "The December 2015 capture of FEB's English 'Our structure' page calls the Board of Directors FEB's sovereign body."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://web.archive.org/web/20151209165022/http://vbo-feb.be:80/en/About-FEB-/Our-structure/"
+                    :url-provenance :official-feb-archived
+                    :source-article "Our structure (vbo-feb.be/en/About-FEB-/Our-structure/, Internet Archive capture of 2015-12-09)"
+                    :source-quote "The Board of Directors comprises the representatives of full members. The Board is FEB’s sovereign body."
+                    :date-unknown-because :page-undated-capture-timestamp-in-url
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.125th-anniversary-2020"
+                    :title "For its 125th anniversary FEB/VBO asked 25 key figures about 25 turning points in Belgium's economic history (vbo-feb.be article of 8 September 2020, Internet Archive capture)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://web.archive.org/web/20200920041815/https://www.vbo-feb.be/actiedomeinen/vbo-onderneemt/vbo-onderneemt/125-jaar-vbo---de-ene-crisis-is-de-andere-niet_2020-09-08/"
+                    :url-provenance :official-feb-archived
+                    :source-article "125 jaar VBO - De ene crisis is de andere niet (vbo-feb.be, Internet Archive capture of 2020-09-20)"
+                    :source-quote "Naar aanleiding van zijn 125ste verjaardag vroeg het VBO 25 sleutelfiguren uit ondernemend en politiek België naar de impact van 25 scharniermomenten op onze economische evolutie."
+                    :date-quote "COMMUNICATION & EVENTS 08 september 2020"
+                    :established-date "2020-09-08"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.enterprise-number-first-party"
+                    :title "FEB/VBO's own site footer (2020 capture) gives its enterprise number as 0476 519 923, the number the KBO register and GLEIF also carry."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :legal-status
+                    :url "https://web.archive.org/web/20200920041815/https://www.vbo-feb.be/actiedomeinen/vbo-onderneemt/vbo-onderneemt/125-jaar-vbo---de-ene-crisis-is-de-andere-niet_2020-09-08/"
+                    :url-provenance :official-feb-archived
+                    :source-article "vbo-feb.be site footer (Internet Archive capture of 2020-09-20)"
+                    :source-quote "VBO VZW RAVENSTEINSTRAAT 4 1000 BRUSSEL TEL. + 32 2 515 08 11 Onderneming nr. 0476 519 923"
+                    :date-unknown-because :page-undated-capture-timestamp-in-url
+                    :retrieved-at "2026-09-23"
+                    :topic [:legal-status]}
+
+ ;; ---- registers ----
+ #:association-rule{:id "feb.kbo-legal-form-asbl"
+                    :title "The Crossroads Bank for Enterprises (KBO/BCE) lists enterprise 0476.519.923 as an active association sans but lucratif (ASBL/VZW), with that legal form recorded since 31 January 2002 -- the register's start date for the entity, not the federation's 1973 founding."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :legal-status
+                    :url "https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?nummer=0476519923&actionLu=Zoek&lang=fr"
+                    :url-provenance :register-kbo
+                    :source-article "BCE Public Search, entity 0476.519.923 (kbopub.economie.fgov.be, French)"
+                    :source-quote "Forme légale: Association sans but lucratif Depuis le 31 janvier 2002"
+                    :established-date "2002-01-31"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:legal-status]}
+ #:association-rule{:id "feb.kbo-names-fr-nl"
+                    :title "KBO/BCE records the abbreviations FEB (French) and VBO (Dutch) since 31 January 2002. Its French denomination field reads 'Federation des enterprises de Belgique' (sic), which is why the span quoted here is the abbreviation rather than the name."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :legal-status
+                    :url "https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?nummer=0476519923&actionLu=Zoek&lang=fr"
+                    :url-provenance :register-kbo
+                    :source-article "BCE Public Search, entity 0476.519.923 (kbopub.economie.fgov.be, French)"
+                    :source-quote "Abréviation: FEB Dénomination en français, depuis le 31 janvier 2002 VBO Dénomination en néerlandais, depuis le 31 janvier 2002"
+                    :established-date "2002-01-31"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:legal-status]}
+ #:association-rule{:id "feb.kbo-registered-seat"
+                    :title "KBO/BCE gives the registered seat as Rue Ravenstein 4, 1000 Brussels, since 31 January 2002."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :legal-status
+                    :url "https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?nummer=0476519923&actionLu=Zoek&lang=fr"
+                    :url-provenance :register-kbo
+                    :source-article "BCE Public Search, entity 0476.519.923 (kbopub.economie.fgov.be, French)"
+                    :source-quote "Adresse du siège: Rue Ravenstein 4 1000 Bruxelles Depuis le 31 janvier 2002"
+                    :established-date "2002-01-31"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:legal-status]}
+ #:association-rule{:id "feb.kbo-nace-94110"
+                    :title "KBO/BCE classifies the entity's activity as NACE-BEL 94.110, activities of employers' and business organisations -- the Belgian code under ISIC 9411 -- in the 2025 nomenclature from 1 January 2025 (an administrative conversion; the same code applied in the 2008 nomenclature)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :legal-status
+                    :url "https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?nummer=0476519923&actionLu=Zoek&lang=fr"
+                    :url-provenance :register-kbo
+                    :source-article "BCE Public Search, entity 0476.519.923 (kbopub.economie.fgov.be, French)"
+                    :source-quote "TVA 2025 94.110 - Activités des organisations patronales et d'entreprises Depuis le 1 janvier 2025"
+                    :last-revised-date "2025-01-01"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:legal-status]}
+ #:association-rule{:id "feb.kbo-general-meeting-and-financial-year"
+                    :title "KBO/BCE records the general meeting as held in May and the financial year as ending on 31 December."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :governance-program
+                    :url "https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?nummer=0476519923&actionLu=Zoek&lang=fr"
+                    :url-provenance :register-kbo
+                    :source-article "BCE Public Search, entity 0476.519.923 (kbopub.economie.fgov.be, French)"
+                    :source-quote "Assemblée générale mai Date de fin de l'année comptable 31 décembre"
+                    :date-unknown-because :page-states-a-standing-arrangement
+                    :retrieved-at "2026-09-23"
+                    :topic [:governance]}
+ #:association-rule{:id "feb.gleif-lei"
+                    :title "GLEIF lists LEI 5493007U7K2UCNM7BD82 for the entity registered in Belgium as 0476519923; the LEI was first registered on 5 February 2015."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :legal-status
+                    :url "https://api.gleif.org/api/v1/lei-records/5493007U7K2UCNM7BD82"
+                    :url-provenance :register-gleif
+                    :source-article "GLEIF LEI record 5493007U7K2UCNM7BD82 (api.gleif.org)"
+                    :source-quote "\"registeredAs\":\"0476519923\",\"jurisdiction\":\"BE\""
+                    :date-quote "\"initialRegistrationDate\":\"2015-02-05"
+                    :established-date "2015-02-05"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:legal-status]}
+ #:association-rule{:id "feb.businesseurope-member-page"
+                    :title "BusinessEurope lists FEB-VBO as its member for Belgium (businesseurope.eu), corroborating FEB's own statement (feb.businesseurope-member-first-party)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :international-affiliation
+                    :url "https://www.businesseurope.eu/member/federation-des-entreprises-de-belgique-verbond-van-belgische-ondernemingen-feb-vbo/"
+                    :url-provenance :businesseurope-member-page
+                    :source-article "Member – Belgium (businesseurope.eu)"
+                    :source-quote "Member – Belgium Fédération des Entreprises de Belgique – Verbond van Belgische Ondernemingen – FEB-VBO"
+                    :date-unknown-because :page-states-a-standing-membership
+                    :retrieved-at "2026-09-23"
+                    :topic [:international]}
+ #:association-rule{:id "feb.eu-transparency-register-2009"
+                    :title "FEB/VBO is in the EU Transparency Register as 47676761061-93, first registered on 5 February 2009 (LobbyFacts' mirror of the register; the register's own detail page serves no text to a non-browser client)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :international-affiliation
+                    :url "https://www.lobbyfacts.eu/datacard/federation-des-entreprises-de-belgique?rid=47676761061-93"
+                    :url-provenance :lobbyfacts-tr-mirror
+                    :source-article "VERBOND VAN BELGISCHE ONDERNEMINGEN / FEDERATION DES ENTREPRISES DE BELGIQUE (lobbyfacts.eu datacard)"
+                    :source-quote "EU Transparency Register 47676761061-93 First registered on 05 Feb 2009"
+                    :established-date "2009-02-05"
+                    :date-precision :day
+                    :retrieved-at "2026-09-23"
+                    :topic [:international :legal-status]}
+ #:association-rule{:id "feb.business-at-oecd-declared"
+                    :title "In its Transparency Register declaration FEB/VBO states membership of BusinessEurope and Business at OECD, in Dutch and French (LobbyFacts' mirror)."
+                    :association "feb"
+                    :isic "9411"
+                    :country "BEL"
+                    :kind :international-affiliation
+                    :url "https://www.lobbyfacts.eu/datacard/federation-des-entreprises-de-belgique?rid=47676761061-93"
+                    :url-provenance :lobbyfacts-tr-mirror
+                    :source-article "VERBOND VAN BELGISCHE ONDERNEMINGEN / FEDERATION DES ENTREPRISES DE BELGIQUE (lobbyfacts.eu datacard), Affiliation"
+                    :source-quote "Lid van o.a. Businesseurope en van Business at OECD. Membre e.a. de Businesseurope et du Business at OECD."
+                    :date-unknown-because :page-states-a-standing-membership
+                    :retrieved-at "2026-09-23"
+                    :topic [:international]}]

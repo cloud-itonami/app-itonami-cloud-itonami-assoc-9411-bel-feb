@@ -4,7 +4,9 @@
 ;; -9411-nzl-businessnz / -9411-cze-spcr / -9411-ind-cii / -9411-zaf-busa /
 ;; -9411-bra-cni / -9411-ken-kam / -9411-can-chamber / -9411-mex-coparmex /
 ;; -9411-ita-confindustria / -9411-nld-vnoncw / -9411-kor-kcci /
-;; -9411-arg-uia / ... files.
+;; -9411-arg-uia / -9411-col-andi / ... files, plus the fields col-andi's
+;; checker introduced (:source-article, :source-quote, :date-quote,
+;; :date-precision, :date-unknown-because; see scripts/verify-catalog.cljk).
 
 {:association-rule/id {:db/unique :db.unique/identity}
  :association-rule/title {}
@@ -14,7 +16,16 @@
  :association-rule/kind {:db/index true}
  :association-rule/url {}
  :association-rule/url-provenance {:db/index true}
+ :association-rule/source-article {}
+ ;; The verbatim span the claim rests on, as the checker reads the page.
+ :association-rule/source-quote {}
+ ;; A second verbatim span from the same document, carried when the document
+ ;; dates itself away from the claim. The date is checked against this span
+ ;; when it is present.
+ :association-rule/date-quote {}
  :association-rule/established-date {}
  :association-rule/last-revised-date {}
+ :association-rule/date-precision {:db/index true}
+ :association-rule/date-unknown-because {:db/index true}
  :association-rule/retrieved-at {}
  :association-rule/topic {:db/cardinality :db.cardinality/many :db/index true}}

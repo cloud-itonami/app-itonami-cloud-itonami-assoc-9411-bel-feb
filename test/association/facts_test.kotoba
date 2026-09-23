@@ -1,12 +1,48 @@
 (ns association.facts-test
+  "The Clojure reading of the FEB/VBO catalog, checked against the data file it
+  is generated from. Counts are READ from data/datascript-tx.edn rather than
+  written here: this file used to say `(= 2 (count sb))`, which was true of a
+  two-entry catalog and would have been a dormant lie the day the catalog
+  grew -- and dormant is what this suite is under `kbb -M:test` (see the
+  parity test's docstring; the `:parity` alias runs both)."
   (:require [clojure.test :refer [deftest is]]
+            [clojure.edn :as edn]
             [association.facts :as facts]))
+
+(def ^:private data (edn/read-string (slurp "data/datascript-tx.edn")))
+
+(deftest the-data-file-is-not-empty
+  ;; Every count below would agree on zero.
+  (is (pos? (count data))))
 
 (deftest feb-has-spec-basis
   (let [sb (facts/spec-basis "feb")]
-    (is (= 2 (count sb)))
+    (is (= (count data) (count sb)))
+    (is (= (mapv :association-rule/id data) (mapv :association-rule/id sb)))
     (is (every? #(= "9411" (:association-rule/isic %)) sb))
-    (is (every? #(= "BEL" (:association-rule/country %)) sb))))
+    (is (every? #(= "BEL" (:association-rule/country %)) sb))
+    (is (every? #(clojure.string/starts-with? (:association-rule/url %) "https://") sb))
+    (is (every? #(seq (:association-rule/source-quote %)) sb))))
+
+(deftest archived-first-party-entries-wrap-feb-originals
+  ;; The structural checker enforces this too; here it is asserted on the
+  ;; Clojure reading, so a regenerated reading that lost the binding between
+  ;; provenance and host would not pass on the strength of the data file alone.
+  (let [archived (filter #(= :official-feb-archived (:association-rule/url-provenance %))
+                         (facts/spec-basis "feb"))]
+    (is (pos? (count archived)))
+    (doseq [e archived]
+      (is (re-matches #"https://web\.archive\.org/web/\d{14}/https?://(www\.)?vbo-feb\.be(:\d+)?/.*"
+                      (:association-rule/url e))
+          (:association-rule/id e)))))
+
+(deftest first-party-entries-are-on-vbo-feb-be
+  (let [own (filter #(= :official-feb (:association-rule/url-provenance %))
+                    (facts/spec-basis "feb"))]
+    (is (pos? (count own)))
+    (doseq [e own]
+      (is (re-matches #"https://(www\.|cdn\.)?vbo-feb\.be/.*" (:association-rule/url e))
+          (:association-rule/id e)))))
 
 (deftest unknown-association-has-no-spec-basis
   (is (nil? (facts/spec-basis "ibec")))
@@ -19,6 +55,8 @@
     (is (= ["ibec"] (:missing-associations c)))))
 
 (deftest by-topic-filters
-  (is (= 2 (count (facts/by-topic "feb" :governance))))
-  (is (empty? (facts/by-topic "feb" :labor)))
+  (let [governance-in-data (count (filter #(some #{:governance} (:association-rule/topic %)) data))]
+    (is (pos? governance-in-data))
+    (is (= governance-in-data (count (facts/by-topic "feb" :governance)))))
+  (is (empty? (facts/by-topic "feb" :no-such-topic)))
   (is (empty? (facts/by-topic "ibec" :governance))))
