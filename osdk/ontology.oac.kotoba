@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-9411-bel-feb
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.belfebindustryrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-9411-bel-feb")
+  (:iri-base "https://itonami.cloud/ns/bel-feb-industry-rule-catalog#")
+
+  (class :bel-feb-industry-rule-catalog/RegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-feb-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bel-feb-industry-rule-catalog/ruleId)
+    (:required [:bel-feb-industry-rule-catalog/ruleId :bel-feb-industry-rule-catalog/ruleTitle :bel-feb-industry-rule-catalog/ruleCategory :bel-feb-industry-rule-catalog/effectiveDate :bel-feb-industry-rule-catalog/revisionCount :bel-feb-industry-rule-catalog/isActive :bel-feb-industry-rule-catalog/governanceBodyId])
+    (:invariant "A rule cannot be marked inactive while any associated compliance obligation has an unfulfilled deadline.")
+    (:meaning "Governs the state transitions of a regulatory rule from draft to active to retired."))
+
+  (class :bel-feb-industry-rule-catalog/MemberEnterprise
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-feb-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bel-feb-industry-rule-catalog/enterpriseId)
+    (:required [:bel-feb-industry-rule-catalog/enterpriseId :bel-feb-industry-rule-catalog/legalName :bel-feb-industry-rule-catalog/isicCode :bel-feb-industry-rule-catalog/membershipTier :bel-feb-industry-rule-catalog/registrationDate :bel-feb-industry-rule-catalog/complianceScore])
+    (:invariant "The complianceScore must always be recalculated within 24 hours of any audit ledger entry being recorded.")
+    (:meaning "Computes and maintains the aggregate compliance score for a member enterprise across all its obligations."))
+
+  (class :bel-feb-industry-rule-catalog/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-feb-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bel-feb-industry-rule-catalog/obligationId)
+    (:required [:bel-feb-industry-rule-catalog/obligationId :bel-feb-industry-rule-catalog/obligationDescription :bel-feb-industry-rule-catalog/deadline :bel-feb-industry-rule-catalog/penaltyAmount :bel-feb-industry-rule-catalog/isFulfilled :bel-feb-industry-rule-catalog/verificationMethod :bel-feb-industry-rule-catalog/ruleId :bel-feb-industry-rule-catalog/enterpriseId])
+    (:invariant "An appeal cannot be filed after the appealable flag is set to false or after 30 days from imposedDate.")
+    (:meaning "Enforces the temporal boundary for appealing a sanction against a member enterprise."))
+
+  (class :bel-feb-industry-rule-catalog/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-feb-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bel-feb-industry-rule-catalog/ledgerEntryId)
+    (:required [:bel-feb-industry-rule-catalog/ledgerEntryId :bel-feb-industry-rule-catalog/auditTimestamp :bel-feb-industry-rule-catalog/auditorName :bel-feb-industry-rule-catalog/auditResult :bel-feb-industry-rule-catalog/evidenceHash :bel-feb-industry-rule-catalog/notes :bel-feb-industry-rule-catalog/obligationId])
+    (:invariant "No rule revision can be recorded by a governance body unless quorumRequired is satisfied by current attendance.")
+    (:meaning "Validates that a governance body has sufficient members present before any rule-making decision."))
+
+  (class :bel-feb-industry-rule-catalog/GovernanceBody
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-feb-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bel-feb-industry-rule-catalog/governanceBodyId)
+    (:required [:bel-feb-industry-rule-catalog/governanceBodyId :bel-feb-industry-rule-catalog/bodyName :bel-feb-industry-rule-catalog/jurisdictionScope :bel-feb-industry-rule-catalog/memberCount :bel-feb-industry-rule-catalog/lastConvened :bel-feb-industry-rule-catalog/quorumRequired])
+    (:invariant "The evidenceHash field must be a valid SHA-256 hex string and must match the stored evidence artifact.")
+    (:meaning "Ensures the cryptographic integrity of evidence attached to audit ledger entries."))
+
+  (class :bel-feb-industry-rule-catalog/SanctionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-feb-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bel-feb-industry-rule-catalog/sanctionId)
+    (:required [:bel-feb-industry-rule-catalog/sanctionId :bel-feb-industry-rule-catalog/sanctionType :bel-feb-industry-rule-catalog/imposedDate :bel-feb-industry-rule-catalog/durationDays :bel-feb-industry-rule-catalog/appealable :bel-feb-industry-rule-catalog/resolutionStatus :bel-feb-industry-rule-catalog/enterpriseId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a sanction or disciplinary measure applied to a member enterprise."))
+
+  (relation :bel-feb-industry-rule-catalog/ruleImposesObligation
+    (:from :bel-feb-industry-rule-catalog/RegulatoryRule)
+    (:to :bel-feb-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :bel-feb-industry-rule-catalog/ruleId))
+
+  (relation :bel-feb-industry-rule-catalog/enterpriseSubjectToObligation
+    (:from :bel-feb-industry-rule-catalog/MemberEnterprise)
+    (:to :bel-feb-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :bel-feb-industry-rule-catalog/enterpriseId))
+
+  (relation :bel-feb-industry-rule-catalog/obligationVerifiedByAudit
+    (:from :bel-feb-industry-rule-catalog/ComplianceObligation)
+    (:to :bel-feb-industry-rule-catalog/AuditLedgerEntry)
+    (:foreign-key :bel-feb-industry-rule-catalog/obligationId))
+
+  (relation :bel-feb-industry-rule-catalog/governanceBodyOverseesRule
+    (:from :bel-feb-industry-rule-catalog/GovernanceBody)
+    (:to :bel-feb-industry-rule-catalog/RegulatoryRule)
+    (:foreign-key :bel-feb-industry-rule-catalog/governanceBodyId))
+
+  (relation :bel-feb-industry-rule-catalog/enterpriseSanctionedForObligation
+    (:from :bel-feb-industry-rule-catalog/MemberEnterprise)
+    (:to :bel-feb-industry-rule-catalog/SanctionRecord)
+    (:foreign-key :bel-feb-industry-rule-catalog/enterpriseId))
+
+  (action :bel-feb-industry-rule-catalog/publish-regulatory-rule
+    (:target :bel-feb-industry-rule-catalog/RegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a regulatory rule in the FEB/VBO catalog, setting its effective date and category."))
+
+  (action :bel-feb-industry-rule-catalog/register-member-enterprise
+    (:target :bel-feb-industry-rule-catalog/MemberEnterprise)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new business entity as a member of FEB/VBO with its ISIC classification and membership tier."))
+
+  (action :bel-feb-industry-rule-catalog/record-audit-verification
+    (:target :bel-feb-industry-rule-catalog/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs an immutable audit entry against a compliance obligation, including evidence hash and result."))
+
+  (action :bel-feb-industry-rule-catalog/impose-sanction
+    (:target :bel-feb-industry-rule-catalog/SanctionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a disciplinary sanction against a member enterprise for non-compliance with an obligation."))
+
+  (action :bel-feb-industry-rule-catalog/convene-governance-session
+    (:target :bel-feb-industry-rule-catalog/GovernanceBody)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the last-convened timestamp and member attendance for a governance body session."))
+
+)
