@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComplianceObligation } from './ComplianceObligation.js';
-import type { SanctionRecord } from './SanctionRecord.js';
+import type { Assoc9411BelFebSchemeEntry } from './Assoc9411BelFebSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MemberEnterprise {
+export namespace Assoc9411BelFebReceipt {
   export type PropertyKeys =
-    | 'complianceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enterpriseId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicCode'
-    | 'legalName'
-    | 'membershipTier'
-    | 'registrationDate'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly obligations: ComplianceObligation.ObjectSet;
-    readonly sanctions: SanctionRecord.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Assoc9411BelFebSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComplianceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly complianceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace MemberEnterprise {
     /**
      *   property status: active
      *
-     *   display name: 'EnterpriseId'
-     */
-    readonly enterpriseId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +70,39 @@ export namespace MemberEnterprise {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegalName'
+     *   display name: 'ReceiptId'
      */
-    readonly legalName: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'MembershipTier'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly membershipTier: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'RootCid'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace MemberEnterprise {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MemberEnterprise, MemberEnterprise.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Assoc9411BelFebReceipt, Assoc9411BelFebReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MemberEnterprise.Props = keyof MemberEnterprise.Props,
-  > = $Osdk.Instance<MemberEnterprise, OPTIONS, K>;
+    K extends keyof Assoc9411BelFebReceipt.Props = keyof Assoc9411BelFebReceipt.Props,
+  > = $Osdk.Instance<Assoc9411BelFebReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MemberEnterprise.Props = keyof MemberEnterprise.Props,
+    K extends keyof Assoc9411BelFebReceipt.Props = keyof Assoc9411BelFebReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MemberEnterprise extends $ObjectTypeDefinition {
+export interface Assoc9411BelFebReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MemberEnterprise';
-  primaryKeyApiName: 'enterpriseId';
+  apiName: 'Assoc9411BelFebReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MemberEnterprise.ObjectSet;
-    props: MemberEnterprise.Props;
-    linksType: MemberEnterprise.Links;
-    strictProps: MemberEnterprise.StrictProps;
-    requiredProps: 'enterpriseId';
-    apiName: 'MemberEnterprise';
-    description: 'A business entity registered as a member of FEB/VBO.';
-    displayName: 'Member Enterprise';
+    objectSet: Assoc9411BelFebReceipt.ObjectSet;
+    props: Assoc9411BelFebReceipt.Props;
+    linksType: Assoc9411BelFebReceipt.Links;
+    strictProps: Assoc9411BelFebReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Assoc9411BelFebReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ASSOC-9411-BEL-FEB.';
+    displayName: 'ASSOC-9411-BEL-FEB Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface MemberEnterprise extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      obligations: $ObjectMetadata.Link<ComplianceObligation, true>;
-      sanctions: $ObjectMetadata.Link<SanctionRecord, true>;
+      schemeEntry: $ObjectMetadata.Link<Assoc9411BelFebSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'enterpriseId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComplianceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      complianceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface MemberEnterprise extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnterpriseId'
-       */
-      enterpriseId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +205,39 @@ export interface MemberEnterprise extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'OntologyVerificationState'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegalName'
+       *   display name: 'ReceiptId'
        */
-      legalName: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MembershipTier'
+       *   display name: 'RepositoryAnchorId'
        */
-      membershipTier: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'RootCid'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface MemberEnterprise extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.MemberEnterprise';
+    rid: 'ri.Assoc9411BelFebReceipt';
     status: 'ACTIVE';
-    titleProperty: 'enterpriseId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const MemberEnterprise = {
+export const Assoc9411BelFebReceipt = {
   type: 'object',
-  apiName: 'MemberEnterprise',
+  apiName: 'Assoc9411BelFebReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'enterpriseId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MemberEnterprise',
+    rid: 'ri.Assoc9411BelFebReceipt',
   },
-} satisfies MemberEnterprise & { internalDoNotUseMetadata: { rid: string } } as MemberEnterprise;
+} satisfies Assoc9411BelFebReceipt & { internalDoNotUseMetadata: { rid: string } } as Assoc9411BelFebReceipt;
