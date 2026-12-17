@@ -1,22 +1,16 @@
-export {
-  conveneGovernanceSession,
-  imposeSanction,
-  publishRegulatoryRule,
-  recordAuditVerification,
-  registerMemberEnterprise,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  ComplianceObligation,
-  GovernanceBody,
-  MemberEnterprise,
-  RegulatoryRule,
-  SanctionRecord,
+  Assoc9411BelFebConceptNode,
+  Assoc9411BelFebCrosswalkEdge,
+  Assoc9411BelFebReceipt,
+  Assoc9411BelFebSchemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
